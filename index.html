@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeQR - 안전 QR 스캐너</title>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 18px;
+  background: #f3f6fb;
+  font-family: Arial, sans-serif;
+  color: #172033;
+}
+
+.container {
+  max-width: 430px;
+  margin: auto;
+  text-align: center;
+}
+
+header {
+  margin: 20px 0 30px;
+}
+
+.logo {
+  font-size: 42px;
+}
+
+h1 {
+  margin-bottom: 8px;
+  color: #1765d1;
+}
+
+.subtitle {
+  color: #718096;
+  font-size: 14px;
+}
+
+.camera-box {
+  background: #172033;
+  border-radius: 22px;
+  padding: 15px;
+  overflow: hidden;
+}
+
+video {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+  min-height: 220px;
+  object-fit: cover;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.start {
+  background: #1765d1;
+  color: white;
+}
+
+.stop {
+  background: #e5eaf2;
+  color: #26354d;
+}
+
+#status {
+  margin: 20px 0;
+  padding: 15px;
+  background: white;
+  border-radius: 12px;
+  color: #64748b;
+}
+
+#result {
+  display: none;
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 16px;
+  background: white;
+  text-align: left;
+}
+
+#result.safe {
+  border: 2px solid #16a34a;
+}
+
+#result.danger {
+  border: 2px solid #dc2626;
+}
+
+#result.caution {
+  border: 2px solid #d97706;
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.url {
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+#openBtn {
+  background: #16a34a;
+  color: white;
+}
+
+#openBtn:disabled {
+  background: #a0a0a0;
+  cursor: not-allowed;
+}
+
+#rescanBtn {
+  background: #e5eaf2;
+  color: #26354d;
+}
+
+.notice {
+  margin-top: 25px;
+  font-size: 12px;
+  color: #8792a5;
+  line-height: 1.6;
+}
+
+canvas {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="logo">🛡️</div>
+  <h1>SafeQR</h1>
+  <div class="subtitle">
+    QR 코드를 스캔하고 접속 전 안전성을 확인하세요.
+  </div>
+</header>
+
+<div class="camera-box">
+  <video id="video" playsinline></video>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<button class="start" id="startBtn">
+  📷 카메라 시작하기
+</button>
+
+<button class="stop" id="stopBtn">
+  카메라 중지
+</button>
+
+<div id="status">
+  카메라를 시작한 후 QR 코드를 비춰주세요.
+</div>
+
+<div id="result">
+  <div class="result-title" id="resultTitle"></div>
+  <p id="description"></p>
+
+  <p><b>인식된 주소</b></p>
+  <div class="url" id="urlText"></div>
+
+  <p id="reason"></p>
+
+  <button id="openBtn" disabled>
+    사이트로 이동하기
+  </button>
+
+  <button id="rescanBtn">
+    다시 스캔하기
+  </button>
+</div>
+
+<div class="notice">
+  SafeQR은 URL의 일부 특징을 검사하는 보조 도구입니다.<br>
+  안전 판정이 실제 사이트의 안전을 보장하지 않습니다.
+</div>
+
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const statusBox = document.getElementById("status");
+const resultBox = document.getElementById("result");
+
+let stream = null;
+let scanning = false;
+let detectedURL = null;
+
+const shortDomains = [
+  "bit.ly",
+  "tinyurl.com",
+  "t.co",
+  "goo.gl",
+  "is.gd",
+  "cutt.ly",
+  "ow.ly"
+];
+
+const suspiciousWords = [
+  "login",
+  "verify",
+  "password",
+  "account",
+  "banking",
+  "gift",
+  "prize",
+  "free-money",
+  "secure-update"
+];
+
+document.getElementById("startBtn").onclick = startCamera;
+document.getElementById("stopBtn").onclick = stopCamera;
+document.getElementById("rescanBtn").onclick = resetScanner;
+
+async function startCamera() {
+  try {
+    if (!window.isSecureContext) {
+      throw new Error("HTTPS 환경에서 실행해주세요.");
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("이 브라우저는 카메라 기능을 지원하지 않습니다.");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "environment"
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    scanning = true;
+    resultBox.style.display = "none";
+    statusBox.textContent = "QR 코드를 카메라에 비춰주세요.";
+
+    requestAnimationFrame(scanQR);
+
+  } catch (error) {
+    statusBox.textContent =
+      "카메라 실행 실패: " + error.message;
+  }
+}
+
+function stopCamera() {
+  scanning = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  statusBox.textContent = "카메라가 중지되었습니다.";
+}
+
+function scanQR() {
+  if (!scanning) return;
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    ctx.drawImage(
+      video,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    const imageData = ctx.getImageData(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    const code = jsQR(
+      imageData.data,
+      imageData.width,
+      imageData.height
+    );
+
+    if (code) {
+      scanning = false;
+      checkURL(code.data);
+      return;
+    }
+  }
+
+  requestAnimationFrame(scanQR);
+}
+
+function checkURL(rawURL) {
+  stopCamera();
+
+  const result = analyzeURL(rawURL);
+
+  detectedURL = result.url;
+
+  resultBox.style.display = "block";
+  resultBox.className = result.level;
+
+  document.getElementById("urlText").textContent = rawURL;
+  document.getElementById("resultTitle").textContent =
+    result.title;
+
+  document.getElementById("description").textContent =
+    result.description;
+
+  document.getElementById("reason").textContent =
+    result.reasons.join(" / ") || "특별한 의심 항목이 발견되지 않았습니다.";
+
+  const openBtn = document.getElementById("openBtn");
+
+  openBtn.disabled = !result.allow;
+  statusBox.textContent = "QR 코드 분석이 완료되었습니다.";
+
+  if (result.level === "danger" && navigator.vibrate) {
+    navigator.vibrate([300, 100, 300]);
+  }
+
+  openBtn.onclick = () => {
+    if (result.allow && detectedURL) {
+      window.open(detectedURL, "_blank", "noopener,noreferrer");
+    }
+  };
+}
+
+function analyzeURL(raw) {
+  const result = {
+    url: null,
+    level: "safe",
+    title: "🟢 특별한 의심 징후 없음",
+    description: "기본 URL 검사를 통과했습니다. 접속 전에도 주의하세요.",
+    reasons: [],
+    allow: false
+  };
+
+  let parsed;
+
+  try {
+    parsed = new URL(raw);
+  } catch {
+    result.level = "danger";
+    result.title = "🔴 위험: 유효하지 않은 주소";
+    result.description = "올바른 웹 주소가 아닙니다.";
+    result.reasons.push("URL 형식 오류");
+    return result;
+  }
+
+  result.url = parsed.href;
+
+  if (!["http:", "https:"].includes(parsed.protocol)) {
+    result.level = "danger";
+    result.title = "🔴 위험: 허용되지 않은 주소";
+    result.description = "일반 웹사이트 주소가 아닙니다.";
+    result.reasons.push("허용되지 않은 프로토콜");
+    return result;
+  }
+
+  if (parsed.protocol === "http:") {
+    result.reasons.push("암호화되지 않은 HTTP 연결");
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+
+  if (shortDomains.includes(hostname)) {
+    result.reasons.push("단축 URL 사용");
+  }
+
+  const textToCheck = (
+    parsed.hostname + parsed.pathname + parsed.search
+  ).toLowerCase();
+
+  suspiciousWords.forEach(word => {
+    if (textToCheck.includes(word)) {
+      result.reasons.push("의심 키워드: " + word);
+    }
+  });
+
+  if (result.reasons.length > 0) {
+    result.level = "danger";
+    result.title = "🔴 위험 의심 URL";
+    result.description =
+      "의심스러운 특징이 발견되어 접속을 차단했습니다.";
+    result.allow = false;
+  } else {
+    result.level = "safe";
+    result.title = "🟢 특별한 의심 징후 없음";
+    result.description =
+      "기본 검사를 통과했습니다. 사이트의 실제 안전성은 별도 확인이 필요합니다.";
+    result.allow = true;
+  }
+
+  return result;
+}
+
+function resetScanner() {
+  resultBox.style.display = "none";
+  detectedURL = null;
+  startCamera();
+}
+</script>
+
+</body>
+</html>
