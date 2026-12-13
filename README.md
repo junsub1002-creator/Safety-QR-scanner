@@ -1,5 +1,3 @@
-# Safety-QR-scanner
-
 # 🛡️ SafeQR - 안전 QR 코드 스캐너
 
 ## 1. 프로젝트 소개
