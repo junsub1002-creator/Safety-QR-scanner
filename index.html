@@ -21,495 +21,160 @@
   --red:#ce4149;
   --darkred:#941e35;
 }
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
 }
-
-button {font:inherit;cursor:pointer}
-button:disabled {opacity:.45;cursor:not-allowed}
-
-.app {
-  max-width:480px;
-  min-height:100vh;
-  margin:auto;
-  background:#fff;
-  padding-bottom:30px;
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{
+  max-width:480px;min-height:100vh;margin:auto;
+  background:#fff;padding-bottom:30px
 }
-
-.header {
-  background:var(--navy);
-  color:#fff;
-  padding:24px 22px 25px;
+.header{background:var(--navy);color:#fff;padding:24px 22px 25px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800}
+.brand-icon{
+  width:42px;height:42px;object-fit:contain;
+  display:block;border-radius:5px;flex-shrink:0
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-size:21px;
-  font-weight:800;
-  letter-spacing:-.5px;
+.header-label{
+  color:#9aabc2;font-size:10px;letter-spacing:1.8px;
+  font-weight:700;margin-top:25px
 }
-
-.brand-icon {
-  width:42px;
-  height:42px;
-  object-fit:contain;
-  display:block;
-  border:0;
-  border-radius:5px;
-  flex-shrink:0;
+.header h1{font-size:23px;line-height:1.45;margin:9px 0}
+.header p{color:#b7c4d6;font-size:12px;line-height:1.7;margin:0}
+.content{padding:22px 19px}
+.section-title{font-size:15px;font-weight:800;margin:5px 0 13px}
+.camera-box{
+  width:100%;aspect-ratio:1;max-height:350px;background:#111c2c;
+  overflow:hidden;position:relative;display:grid;place-items:center
 }
-
-.header-label {
-  color:#9aabc2;
-  font-size:10px;
-  letter-spacing:1.8px;
-  font-weight:700;
-  margin-top:25px;
-}
-
-.header h1 {
-  font-size:23px;
-  line-height:1.45;
-  letter-spacing:-.7px;
-  margin:9px 0;
-}
-
-.header p {
-  color:#b7c4d6;
-  font-size:12px;
-  line-height:1.7;
-  margin:0;
-}
-
-.content {padding:22px 19px}
-
-.section-title {
-  font-size:15px;
-  font-weight:800;
-  margin:5px 0 13px;
-  letter-spacing:-.3px;
-}
-
-.camera-box {
-  width:100%;
-  aspect-ratio:1;
-  max-height:350px;
-  background:#111c2c;
-  overflow:hidden;
-  position:relative;
-  display:grid;
-  place-items:center;
-}
-
-#video {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:none;
-}
-
-.placeholder {
-  text-align:center;
-  color:#d4dce7;
-  padding:20px;
-}
-
-.placeholder-icon {
-  font-size:40px;
-  margin-bottom:13px;
-  color:#9aabc2;
-}
-
-.placeholder strong {font-size:14px}
-
-.placeholder p {
-  color:#9aabc2;
-  font-size:12px;
-  line-height:1.7;
-}
-
-.detection-box {
-  display:none;
-  position:absolute;
-  border:2px solid #53d99a;
+#video{width:100%;height:100%;object-fit:cover;display:none}
+.placeholder{text-align:center;color:#d4dce7;padding:20px}
+.placeholder-icon{font-size:40px;margin-bottom:13px;color:#9aabc2}
+.placeholder strong{font-size:14px}
+.placeholder p{color:#9aabc2;font-size:12px;line-height:1.7}
+.detection-box{
+  display:none;position:absolute;border:2px solid #53d99a;
   box-shadow:0 0 0 999px rgba(0,0,0,.22);
-  pointer-events:none;
-  z-index:3;
+  pointer-events:none;z-index:3
 }
-
-.detection-box::before,
-.detection-box::after {
-  content:"";
-  position:absolute;
-  width:12px;
-  height:12px;
-  border-color:#53d99a;
-  border-style:solid;
+.zoom-panel{
+  display:none;position:absolute;right:12px;top:12px;width:105px;
+  background:#fff;padding:5px;z-index:4;border:1px solid #53d99a
 }
-
-.detection-box::before {
-  top:-3px;
-  left:-3px;
-  border-width:3px 0 0 3px;
+.zoom-panel canvas{display:block;width:100%;aspect-ratio:1;background:#fff}
+.zoom-label{
+  color:#16845d;font-size:9px;font-weight:800;
+  text-align:center;padding:5px 0 2px
 }
-
-.detection-box::after {
-  right:-3px;
-  bottom:-3px;
-  border-width:0 3px 3px 0;
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.btn{
+  border:1px solid transparent;padding:14px 9px;
+  font-size:12px;font-weight:750;border-radius:5px
 }
-
-.zoom-panel {
-  display:none;
-  position:absolute;
-  right:12px;
-  top:12px;
-  width:105px;
-  background:#fff;
-  padding:5px;
-  z-index:4;
-  border:1px solid #53d99a;
+.primary,.dark{background:var(--navy);color:white}
+.secondary{background:#fff;color:var(--navy);border-color:#d9e0e9}
+.btn:active{opacity:.8}
+.status{
+  margin-top:12px;padding:12px;background:#f4f6f9;
+  border:1px solid #e8edf3;color:#68778b;
+  font-size:11px;text-align:center;line-height:1.6
 }
-
-.zoom-panel canvas {
-  display:block;
-  width:100%;
-  aspect-ratio:1;
-  object-fit:contain;
-  background:#fff;
+.result{
+  display:none;margin-top:23px;border:1px solid var(--border);
+  padding:17px;border-top:3px solid #aab4c1
 }
-
-.zoom-label {
-  color:#16845d;
-  font-size:9px;
-  font-weight:800;
-  text-align:center;
-  padding:5px 0 2px;
-  letter-spacing:.5px;
+.result.safe{border-top-color:var(--green)}
+.result.caution{border-top-color:var(--orange)}
+.result.danger{border-top-color:var(--red)}
+.result.critical{border-top-color:var(--darkred)}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.result-title{font-size:18px;font-weight:850}
+.level-tag{font-size:10px;padding:5px 8px;font-weight:800;background:#edf1f6}
+.safe .level-tag{color:var(--green);background:#e8f5ef}
+.caution .level-tag{color:var(--orange);background:#fff4e2}
+.danger .level-tag{color:var(--red);background:#fff0f0}
+.critical .level-tag{color:white;background:var(--darkred)}
+.result-desc{color:#718096;font-size:12px;line-height:1.7;margin:12px 0 17px}
+.score-card{background:#f5f7fa;border:1px solid #e9edf2;padding:14px}
+.score-top{display:flex;justify-content:space-between;font-size:11px;font-weight:750}
+.score-number{font-size:27px;font-weight:850;margin-top:7px}
+.score-track{height:7px;background:#e0e5ec;overflow:hidden;margin-top:12px}
+.score-fill{height:100%;width:0%;transition:width .3s;background:var(--green)}
+.safe .score-fill{background:var(--green)}
+.caution .score-fill{background:var(--orange)}
+.danger .score-fill{background:var(--red)}
+.critical .score-fill{background:var(--darkred)}
+.url-label{font-size:11px;font-weight:800;margin:18px 0 8px}
+.url-box{
+  background:#f5f7fa;border:1px solid #e9edf2;padding:12px;
+  font-size:11px;line-height:1.7;overflow-wrap:anywhere
 }
-
-.actions {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-  margin-top:12px;
+.reason-list{padding:0;list-style:none;margin:8px 0 0}
+.reason-list li{
+  font-size:11px;color:#68778b;padding:9px 0;
+  border-bottom:1px solid #edf0f4;line-height:1.5
 }
-
-.btn {
-  border:1px solid transparent;
-  padding:14px 9px;
-  font-size:12px;
-  font-weight:750;
-  border-radius:5px;
+.reason-list li::before{content:"— ";color:var(--blue);font-weight:900}
+.reason-list .positive::before{color:var(--green)}
+.warning-note{
+  background:#fff8e9;color:#87651f;padding:11px;
+  font-size:10px;line-height:1.7;margin-top:14px
 }
-
-.primary {background:var(--navy);color:white}
-
-.secondary {
-  background:#fff;
-  color:var(--navy);
-  border-color:#d9e0e9;
+.result .btn{width:100%;margin-top:10px}
+.history{border-top:1px solid var(--border);margin-top:28px;padding-top:21px}
+.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.history-head .section-title{margin:0}
+.clear-btn{border:0;background:none;color:#8592a4;font-size:11px}
+.history-item{padding:13px 11px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer}
+.history-item.selected{border-left:3px solid var(--blue);background:#f7f9fc}
+.history-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.history-url{font-size:11px;font-weight:750;overflow-wrap:anywhere;flex:1}
+.history-date{color:#98a3b3;font-size:10px;margin-top:8px}
+.tag{flex-shrink:0;padding:5px 7px;font-size:9px;font-weight:800}
+.tag.safe{color:var(--green);background:#e8f5ef}
+.tag.caution{color:var(--orange);background:#fff4e2}
+.tag.danger{color:var(--red);background:#fff0f0}
+.tag.critical{color:white;background:var(--darkred)}
+.empty{text-align:center;padding:25px 10px;font-size:11px;color:#9ba6b6}
+.notice{
+  margin-top:22px;background:#f5f7fa;border-left:3px solid #aab6c6;
+  padding:13px;color:#77869a;font-size:10px;line-height:1.8
 }
-
-.dark {background:var(--navy);color:white}
-.btn:active {opacity:.8}
-
-.status {
-  margin-top:12px;
-  padding:12px;
-  background:#f4f6f9;
-  border:1px solid #e8edf3;
-  color:#68778b;
-  font-size:11px;
-  text-align:center;
-  line-height:1.6;
-}
-
-.result {
-  display:none;
-  margin-top:23px;
-  border:1px solid var(--border);
-  padding:17px;
-  border-top:3px solid #aab4c1;
-}
-
-.result.safe {border-top-color:var(--green)}
-.result.caution {border-top-color:var(--orange)}
-.result.danger {border-top-color:var(--red)}
-.result.critical {border-top-color:var(--darkred)}
-
-.result-head {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.result-title {
-  font-size:18px;
-  font-weight:850;
-  letter-spacing:-.5px;
-}
-
-.level-tag {
-  font-size:10px;
-  padding:5px 8px;
-  font-weight:800;
-  background:#edf1f6;
-  white-space:nowrap;
-}
-
-.safe .level-tag {color:var(--green);background:#e8f5ef}
-.caution .level-tag {color:var(--orange);background:#fff4e2}
-.danger .level-tag {color:var(--red);background:#fff0f0}
-.critical .level-tag {color:white;background:var(--darkred)}
-
-.result-desc {
-  color:#718096;
-  font-size:12px;
-  line-height:1.7;
-  margin:12px 0 17px;
-}
-
-.score-card {
-  background:#f5f7fa;
-  border:1px solid #e9edf2;
-  padding:14px;
-}
-
-.score-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-size:11px;
-  font-weight:750;
-}
-
-.score-number {
-  font-size:27px;
-  font-weight:850;
-  margin-top:7px;
-}
-
-.score-track {
-  height:7px;
-  background:#e0e5ec;
-  overflow:hidden;
-  margin-top:12px;
-}
-
-.score-fill {
-  height:100%;
-  width:0%;
-  transition:width .3s;
-  background:var(--green);
-}
-
-.safe .score-fill {background:var(--green)}
-.caution .score-fill {background:var(--orange)}
-.danger .score-fill {background:var(--red)}
-.critical .score-fill {background:var(--darkred)}
-
-.url-label {
-  font-size:11px;
-  font-weight:800;
-  margin:18px 0 8px;
-}
-
-.url-box {
-  background:#f5f7fa;
-  border:1px solid #e9edf2;
-  padding:12px;
-  font-size:11px;
-  line-height:1.7;
-  overflow-wrap:anywhere;
-}
-
-.reason-list {
-  padding:0;
-  list-style:none;
-  margin:8px 0 0;
-}
-
-.reason-list li {
-  font-size:11px;
-  color:#68778b;
-  padding:9px 0;
-  border-bottom:1px solid #edf0f4;
-  line-height:1.5;
-}
-
-.reason-list li::before {
-  content:"— ";
-  color:var(--blue);
-  font-weight:900;
-}
-
-.reason-list .positive::before {color:var(--green)}
-
-.warning-note {
-  background:#fff8e9;
-  color:#87651f;
-  padding:11px;
-  font-size:10px;
-  line-height:1.7;
-  margin-top:14px;
-}
-
-.result .btn {
-  width:100%;
-  margin-top:10px;
-}
-
-.history {
-  border-top:1px solid var(--border);
-  margin-top:28px;
-  padding-top:21px;
-}
-
-.history-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:13px;
-}
-
-.history-head .section-title {margin:0}
-
-.clear-btn {
-  border:0;
-  background:none;
-  color:#8592a4;
-  font-size:11px;
-}
-
-.history-item {
-  padding:13px 11px;
-  border:1px solid var(--border);
-  margin-bottom:8px;
-  cursor:pointer;
-  transition:background .15s,border-color .15s;
-}
-
-.history-item:active {
-  background:#f3f6fa;
-  border-color:#b9c7d9;
-}
-
-.history-item.selected {
-  border-left:3px solid var(--blue);
-  background:#f7f9fc;
-}
-
-.history-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-}
-
-.history-url {
-  font-size:11px;
-  font-weight:750;
-  overflow-wrap:anywhere;
-  flex:1;
-}
-
-.history-date {
-  color:#98a3b3;
-  font-size:10px;
-  margin-top:8px;
-}
-
-.tag {
-  flex-shrink:0;
-  padding:5px 7px;
-  font-size:9px;
-  font-weight:800;
-}
-
-.tag.safe {color:var(--green);background:#e8f5ef}
-.tag.caution {color:var(--orange);background:#fff4e2}
-.tag.danger {color:var(--red);background:#fff0f0}
-.tag.critical {color:white;background:var(--darkred)}
-
-.empty {
-  text-align:center;
-  padding:25px 10px;
-  font-size:11px;
-  color:#9ba6b6;
-}
-
-.notice {
-  margin-top:22px;
-  background:#f5f7fa;
-  border-left:3px solid #aab6c6;
-  padding:13px;
-  color:#77869a;
-  font-size:10px;
-  line-height:1.8;
-}
-
-.footer {
-  text-align:center;
-  color:#a0aabc;
-  font-size:9px;
-  margin-top:23px;
-}
-
-#fileInput,#canvas {display:none}
-
-@media(min-width:600px) {
-  body {padding:25px 0}
-  .app {
-    border:1px solid #e5e9ef;
-    box-shadow:0 8px 30px rgba(20,40,70,.06);
-  }
+.footer{text-align:center;color:#a0aabc;font-size:9px;margin-top:23px}
+#fileInput,#canvas{display:none}
+@media(min-width:600px){
+  body{padding:25px 0}
+  .app{border:1px solid #e5e9ef;box-shadow:0 8px 30px rgba(20,40,70,.06)}
 }
 </style>
 </head>
 
 <body>
 <div class="app">
-
 <header class="header">
   <div class="brand">
-    <img
-      class="brand-icon"
-      src="./assets/safeqr-logo.jpg"
-      alt="SafeQR 로고"
-    >
+    <img class="brand-icon" src="./assets/safeqr-logo.jpg" alt="SafeQR 로고">
     <span>SafeQR</span>
   </div>
-
   <div class="header-label">QR SECURITY SCANNER</div>
   <h1>QR 코드의 안전성을<br>먼저 확인하세요.</h1>
   <p>QR 코드에 포함된 URL의 의심스러운 특징을 분석합니다.</p>
 </header>
 
 <main class="content">
-
   <div class="section-title">QR 코드 스캔</div>
 
   <div class="camera-box">
     <video id="video" playsinline muted></video>
-
     <div class="placeholder" id="placeholder">
       <div class="placeholder-icon">▦</div>
       <strong>QR 코드를 스캔해 보세요</strong>
       <p>카메라를 시작하거나<br>갤러리에서 QR 이미지를 선택하세요.</p>
     </div>
-
     <div class="detection-box" id="detectionBox"></div>
-
     <div class="zoom-panel" id="zoomPanel">
       <canvas id="zoomCanvas"></canvas>
       <div class="zoom-label">QR DETECTED</div>
@@ -521,54 +186,32 @@ button:disabled {opacity:.45;cursor:not-allowed}
     <button class="btn secondary" id="galleryBtn">이미지 불러오기</button>
   </div>
 
-  <button class="btn secondary" id="stopBtn"
-    style="width:100%;margin-top:9px;display:none">
-    카메라 중지
-  </button>
-
+  <button class="btn secondary" id="stopBtn" style="width:100%;margin-top:9px;display:none">카메라 중지</button>
   <input id="fileInput" type="file" accept="image/*">
   <canvas id="canvas"></canvas>
 
-  <div class="status" id="status">
-    스캔 방법을 선택해 주세요.
-  </div>
+  <div class="status" id="status">스캔 방법을 선택해 주세요.</div>
 
   <section class="result" id="result">
     <div class="result-head">
       <div class="result-title" id="resultTitle"></div>
       <span class="level-tag" id="levelTag"></span>
     </div>
-
     <div class="result-desc" id="resultDesc"></div>
-
     <div class="score-card">
-      <div class="score-top">
-        <span>종합 위험도 점수</span>
-        <span>0 ~ 100</span>
-      </div>
+      <div class="score-top"><span>종합 위험도 점수</span><span>0 ~ 100</span></div>
       <div class="score-number" id="scoreNumber">0점</div>
-      <div class="score-track">
-        <div class="score-fill" id="scoreFill"></div>
-      </div>
+      <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
     </div>
-
     <div class="url-label">인식된 내용</div>
     <div class="url-box" id="resultURL"></div>
-
     <div class="url-label">위험 요소 분석</div>
     <ul class="reason-list" id="reasonList"></ul>
-
     <div class="warning-note" id="warningNote">
       위험도 점수는 규칙 기반 평가이며 실제 악성 여부를 확정하지 않습니다.
     </div>
-
-    <button class="btn primary" id="openBtn" disabled>
-      사이트로 이동하기
-    </button>
-
-    <button class="btn secondary" id="againBtn">
-      다시 스캔하기
-    </button>
+    <button class="btn primary" id="openBtn" disabled>사이트로 이동하기</button>
+    <button class="btn secondary" id="againBtn">다시 스캔하기</button>
   </section>
 
   <section class="history">
@@ -582,210 +225,163 @@ button:disabled {opacity:.45;cursor:not-allowed}
   <div class="notice">
     <b>보안 안내</b><br>
     낮은 위험 점수는 안전을 보장하지 않습니다.
-    SafeQR은 URL의 일부 특징을 검사하는 보조 도구입니다.
+    SafeQR은 URL의 일부 특징과 외부 보안 데이터베이스를 검사하는 보조 도구입니다.
     출처가 불분명한 QR 코드의 접속은 주의해 주세요.
   </div>
-
-  <div class="footer">
-    SafeQR © 2026 · QR SECURITY SCANNER
-  </div>
-
+  <div class="footer">SafeQR © 2026 · QR SECURITY SCANNER</div>
 </main>
 </div>
 
 <script>
 "use strict";
 
-const $ = id => document.getElementById(id);
+/* Cloudflare Worker 주소 */
+const SECURITY_API_URL =
+  "https://safeqr-api.junsub1002.workers.dev";
 
+const $ = id => document.getElementById(id);
 const video = $("video");
 const canvas = $("canvas");
 const ctx = canvas.getContext("2d",{willReadFrequently:true});
-
 const zoomCanvas = $("zoomCanvas");
 const zoomCtx = zoomCanvas.getContext("2d");
 
-let stream = null;
-let scanning = false;
-let currentResult = null;
-let animationId = null;
-let detectionTimer = null;
-let detectionLocked = false;
+let stream=null;
+let scanning=false;
+let currentResult=null;
+let animationId=null;
+let detectionTimer=null;
+let detectionLocked=false;
 
-const MAX_HISTORY = 30;
-const HISTORY_KEY = "safeqr_history_v2";
+const MAX_HISTORY=30;
+const HISTORY_KEY="safeqr_history_v2";
 
-const shortDomains = [
+const shortDomains=[
  "bit.ly","tinyurl.com","t.co","goo.gl","is.gd",
  "cutt.ly","ow.ly","shorturl.at","rb.gy","rebrand.ly"
 ];
 
-const suspiciousWords = [
+const suspiciousWords=[
  "login","verify","password","account","banking",
  "gift","prize","free-money","secure-update",
  "payment","signin","credential","wallet","confirm","reset"
 ];
 
-const suspiciousTLDs = ["zip","mov","top","xyz","click","work"];
+const suspiciousTLDs=["zip","mov","top","xyz","click","work"];
 
-/* URL 위험도 분석 */
-function analyzeURL(raw) {
-  const result = {
-    score:0,
-    level:"safe",
-    title:"낮은 위험",
+/* 기본 URL 위험도 분석 */
+function analyzeURL(raw){
+  const result={
+    score:0,level:"safe",title:"낮은 위험",
     description:"기본 검사에서 특별한 위험 신호가 적게 발견되었습니다.",
-    reasons:[],
-    url:null,
-    allow:false,
-    isURL:false
+    reasons:[],url:null,allow:false,isURL:false
   };
 
   let parsed;
-
-  try {
-    parsed = new URL(raw.trim());
-  } catch {
-    result.title = "URL이 아닌 QR";
-    result.description = "QR 코드는 인식했지만 웹사이트 주소가 아닙니다.";
+  try{
+    parsed=new URL(raw.trim());
+  }catch{
+    result.title="URL이 아닌 QR";
+    result.description="QR 코드는 인식했지만 웹사이트 주소가 아닙니다.";
     result.reasons.push("일반 텍스트 또는 지원하지 않는 형식입니다.");
     return result;
   }
 
-  if (!["http:","https:"].includes(parsed.protocol)) {
-    result.title = "지원하지 않는 주소";
-    result.description = "웹사이트 URL이 아닌 다른 프로토콜입니다.";
+  if(!["http:","https:"].includes(parsed.protocol)){
+    result.title="지원하지 않는 주소";
+    result.description="웹사이트 URL이 아닌 다른 프로토콜입니다.";
     result.reasons.push("HTTP 또는 HTTPS 주소가 아닙니다.");
     return result;
   }
 
-  const host = parsed.hostname.toLowerCase();
-
-  if (!host || !host.includes(".")) {
+  const host=parsed.hostname.toLowerCase();
+  if(!host||!host.includes(".")){
     result.title="잘못된 주소";
     result.description="정상적인 웹사이트 주소 형식이 아닙니다.";
     result.reasons.push("도메인 형식을 확인할 수 없습니다.");
     return result;
   }
 
-  /* URL 정보 먼저 저장: 이후 검사에서 조기 종료해도 URL로 인식 */
   result.isURL=true;
   result.url=parsed.href;
 
   let score=0;
   let seriousSignals=0;
 
-  function addRisk(points,message,serious=false) {
+  function addRisk(points,message,serious=false){
     score+=points;
-    if (serious) seriousSignals++;
+    if(serious)seriousSignals++;
     result.reasons.push(message+" (+"+points+"점)");
   }
 
-  /* URL 내부 인증 정보 검사 */
-  if (parsed.username || parsed.password) {
+  if(parsed.username||parsed.password){
     addRisk(100,"URL 내부에 사용자 이름 또는 비밀번호가 포함됨",true);
     score=100;
   }
-
-  if (parsed.protocol==="http:") {
-    addRisk(10,"암호화되지 않은 HTTP 연결");
-  }
-
-  if (shortDomains.includes(host)) {
-    addRisk(25,"주소를 숨길 수 있는 URL 단축 서비스",true);
-  }
+  if(parsed.protocol==="http:")addRisk(10,"암호화되지 않은 HTTP 연결");
+  if(shortDomains.includes(host))addRisk(25,"URL 단축 서비스 사용",true);
 
   const ipv4=/^(?:\d{1,3}\.){3}\d{1,3}$/;
   const ipv6=/^\[[0-9a-f:]+\]$/i;
-
-  if (ipv4.test(host)||ipv6.test(host)) {
-    addRisk(25,"도메인 대신 IP 주소 사용",true);
-  }
-
-  if (host.includes("xn--")) {
-    addRisk(20,"문자 모양을 이용한 도메인 위장 가능성",true);
-  }
+  if(ipv4.test(host)||ipv6.test(host))addRisk(25,"도메인 대신 IP 주소 사용",true);
+  if(host.includes("xn--"))addRisk(20,"문자 모양을 이용한 도메인 위장 가능성",true);
 
   const fullText=(host+parsed.pathname+parsed.search).toLowerCase();
   const foundWords=suspiciousWords.filter(word=>fullText.includes(word));
-
-  if(foundWords.length) {
-    addRisk(
-      Math.min(foundWords.length*12,30),
+  if(foundWords.length){
+    addRisk(Math.min(foundWords.length*12,30),
       "인증·결제 관련 키워드 발견: "+foundWords.join(", "),
-      foundWords.length>=2
-    );
+      foundWords.length>=2);
   }
 
-  if(parsed.href.length>200) {
-    addRisk(8,"비정상적으로 긴 URL");
-  }
-
+  if(parsed.href.length>200)addRisk(8,"비정상적으로 긴 URL");
   const labels=host.split(".");
-
-  if(labels.length>=6) {
-    addRisk(12,"하위 도메인이 지나치게 많음");
-  }
-
-  if(parsed.port&&!["80","443"].includes(parsed.port)) {
-    addRisk(15,"일반적이지 않은 통신 포트",true);
-  }
+  if(labels.length>=6)addRisk(12,"하위 도메인이 지나치게 많음");
+  if(parsed.port&&!["80","443"].includes(parsed.port))addRisk(15,"일반적이지 않은 통신 포트",true);
 
   const tld=labels[labels.length-1];
+  if(suspiciousTLDs.includes(tld))addRisk(15,"주의가 필요한 최상위 도메인");
 
-  if(suspiciousTLDs.includes(tld)) {
-    addRisk(15,"주의가 필요한 최상위 도메인");
-  }
-
-  if(seriousSignals>=2) {
+  if(seriousSignals>=2){
     score+=15;
     result.reasons.push("중요 위험 신호가 여러 개 동시에 발견됨 (+15점)");
   }
 
   result.score=Math.min(score,100);
 
-  if(result.score>=65) {
+  if(result.score>=65){
     result.level="critical";
     result.title="매우 위험";
-    result.description="다수의 위험 신호가 발견되었습니다. 접속하지 않는 것을 강력히 권장합니다.";
-  } else if(result.score>=35) {
+    result.description="다수의 위험 신호가 발견되었습니다. 접속하지 않는 것을 권장합니다.";
+  }else if(result.score>=35){
     result.level="danger";
     result.title="위험";
     result.description="뚜렷한 의심 요소가 발견되었습니다. 접속을 피하는 것이 좋습니다.";
-  } else if(result.score>=15) {
+  }else if(result.score>=15){
     result.level="caution";
     result.title="주의";
     result.description="일부 주의할 특징이 발견되었습니다. 주소와 출처를 확인하세요.";
-  } else {
+  }else{
     result.level="safe";
     result.title="낮은 위험";
     result.description="검사한 항목에서 뚜렷한 위험 신호가 적게 발견되었습니다.";
   }
 
   result.allow=result.score<15;
-
-  if(!result.reasons.length) {
-    result.reasons.push("검사한 항목에서 특별한 위험 신호가 발견되지 않음");
-  }
-
+  if(!result.reasons.length)result.reasons.push("검사한 항목에서 특별한 위험 신호가 발견되지 않음");
   return result;
 }
 
-/* 결과창 출력 */
-function displayResult(raw,r,save=true) {
+/* 결과 표시 */
+function displayResult(raw,r,save=true){
   currentResult=r;
-
   $("result").style.display="block";
   $("result").className="result "+r.level;
-
   $("resultTitle").textContent=r.title;
   $("resultDesc").textContent=r.description;
 
   $("levelTag").textContent={
-    safe:"낮은 위험",
-    caution:"주의",
-    danger:"위험",
-    critical:"매우 위험"
+    safe:"낮은 위험",caution:"주의",danger:"위험",critical:"매우 위험"
   }[r.level]||"확인 필요";
 
   $("scoreNumber").textContent=r.isURL?r.score+"점":"분석 불가";
@@ -794,124 +390,138 @@ function displayResult(raw,r,save=true) {
 
   const list=$("reasonList");
   list.replaceChildren();
-
   r.reasons.forEach(reason=>{
     const li=document.createElement("li");
     li.textContent=reason;
-    if(r.score===0) li.className="positive";
+    if(r.score===0)li.className="positive";
     list.appendChild(li);
   });
 
   $("openBtn").disabled=!r.allow||!r.isURL;
-  $("openBtn").textContent=r.allow
-    ?"사이트로 이동하기"
-    :"위험 분석으로 접속 제한";
+  $("openBtn").textContent=r.allow?"사이트로 이동하기":"위험 분석으로 접속 제한";
 
-  if(!r.isURL) {
-    $("warningNote").textContent=
-      "이 QR은 웹사이트 주소가 아닙니다. 일반 텍스트 QR일 수 있으며 URL 위험도 분석은 수행하지 않았습니다.";
+  if(!r.isURL){
+    $("warningNote").textContent="이 QR은 웹사이트 주소가 아닙니다. URL 위험도 분석은 수행하지 않았습니다.";
     $("status").textContent="QR 인식 완료 · 웹사이트 URL이 아닙니다.";
-  } else {
-    $("warningNote").textContent=
-      "위험도는 규칙 기반 평가입니다. 낮은 점수도 안전을 보장하지 않으며 실제 악성 사이트 여부를 확정하지 않습니다.";
-    $("status").textContent="분석 완료 · 위험도 "+r.score+"점";
-
-    if(save) saveHistory(raw,r);
+  }else{
+    $("warningNote").textContent="낮은 점수도 안전을 보장하지 않습니다. 알려지지 않은 위험 사이트는 탐지되지 않을 수 있습니다.";
+    $("status").textContent="기본 분석 완료 · 위험도 "+r.score+"점";
+    if(save)saveHistory(raw,r);
   }
 
-  if(save && r.isURL && r.level!=="safe" && navigator.vibrate) {
+  if(save&&r.isURL&&r.level!=="safe"&&navigator.vibrate){
     navigator.vibrate([100,60,100]);
   }
 
-  $("result").scrollIntoView({
-    behavior:"smooth",
-    block:"nearest"
-  });
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-function handleScan(raw) {
+/* 외부 데이터베이스 조회를 포함한 스캔 */
+async function handleScan(raw){
   stopCamera();
   const result=analyzeURL(raw);
-  displayResult(raw,result,true);
-}
 
-/* 카메라 시작 */
-$("startBtn").addEventListener("click",startCamera);
-
-async function startCamera() {
-  stopCamera();
-
-  if(typeof jsQR!=="function") {
-    $("status").textContent="QR 인식 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.";
+  if(!result.isURL){
+    displayResult(raw,result,true);
     return;
   }
 
-  if(!window.isSecureContext) {
-    $("status").textContent="HTTPS 환경에서 실행해 주세요.";
-    return;
-  }
+  $("status").textContent="기본 분석 완료 · 외부 보안 데이터베이스 조회 중...";
 
-  if(!navigator.mediaDevices?.getUserMedia) {
-    $("status").textContent="이 브라우저는 카메라를 지원하지 않습니다.";
-    return;
-  }
+  let databaseChecked=false;
 
-  try {
-    stream=await navigator.mediaDevices.getUserMedia({
-      video:{
-        facingMode:{ideal:"environment"},
-        width:{ideal:1280},
-        height:{ideal:720}
-      },
-      audio:false
+  try{
+    const response=await fetch(SECURITY_API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url:result.url})
     });
 
+    if(!response.ok)throw new Error("보안 서버 응답 오류: "+response.status);
+
+    const data=await response.json();
+    if(data.checked!==true)throw new Error("조회 결과 확인 실패");
+
+    databaseChecked=true;
+
+    if(data.found){
+      result.score=100;
+      result.level="critical";
+      result.title="위험 URL 발견";
+      result.description="외부 보안 데이터베이스에서 알려진 위험 URL과 일치하는 항목이 발견되었습니다.";
+      result.allow=false;
+      result.reasons.unshift("Google Safe Browsing 위험 URL 목록과 일치함");
+
+      if(Array.isArray(data.threats)){
+        data.threats.forEach(threat=>{
+          result.reasons.push("위협 유형: "+threat);
+        });
+      }
+    }else{
+      result.reasons.push("외부 데이터베이스 조회 완료 · 일치 항목 없음 (안전 보장 아님)");
+    }
+  }catch(error){
+    console.error("외부 보안 조회 오류:",error);
+  }
+
+  displayResult(raw,result,true);
+
+  if(databaseChecked){
+    $("status").textContent="기본 분석 + 외부 보안 데이터베이스 조회 완료";
+    $("warningNote").textContent="Google Safe Browsing 조회에서 일치 항목을 찾지 못했더라도 안전을 보장하지 않습니다. 알려지지 않은 위험 사이트는 탐지되지 않을 수 있습니다.";
+  }else{
+    $("status").textContent="기본 분석 완료 · 외부 데이터베이스 조회 실패";
+    $("warningNote").textContent="외부 보안 데이터베이스에 연결하지 못했습니다. 현재 결과는 기존 URL 규칙 분석만 반영하며 외부 조회 결과는 확인되지 않았습니다.";
+  }
+}
+
+/* 카메라 */
+$("startBtn").addEventListener("click",startCamera);
+
+async function startCamera(){
+  stopCamera();
+
+  if(typeof jsQR!=="function"){
+    $("status").textContent="QR 인식 라이브러리를 불러오지 못했습니다.";
+    return;
+  }
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+    $("status").textContent="HTTPS 환경과 카메라 권한을 확인해 주세요.";
+    return;
+  }
+
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},
+      audio:false
+    });
     video.srcObject=stream;
     await video.play();
-
     scanning=true;
     detectionLocked=false;
-
     video.style.display="block";
     $("placeholder").style.display="none";
     $("detectionBox").style.display="none";
     $("zoomPanel").style.display="none";
     $("stopBtn").style.display="block";
     $("result").style.display="none";
-
     $("status").textContent="QR 코드를 카메라에 비춰주세요.";
-
     animationId=requestAnimationFrame(scanCamera);
-
-  } catch(error) {
+  }catch(error){
     $("status").textContent="카메라 실행 실패: "+error.message;
     stopCamera();
   }
 }
 
-function stopCamera() {
+function stopCamera(){
   scanning=false;
   detectionLocked=false;
-
-  if(animationId) {
-    cancelAnimationFrame(animationId);
-    animationId=null;
-  }
-
-  if(detectionTimer) {
-    clearTimeout(detectionTimer);
-    detectionTimer=null;
-  }
-
-  if(stream) {
-    stream.getTracks().forEach(track=>track.stop());
-    stream=null;
-  }
-
+  if(animationId){cancelAnimationFrame(animationId);animationId=null;}
+  if(detectionTimer){clearTimeout(detectionTimer);detectionTimer=null;}
+  if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
   video.pause();
   video.srcObject=null;
   video.style.display="none";
-
   $("placeholder").style.display="block";
   $("detectionBox").style.display="none";
   $("zoomPanel").style.display="none";
@@ -923,45 +533,28 @@ $("stopBtn").addEventListener("click",()=>{
   $("status").textContent="카메라가 중지되었습니다.";
 });
 
-/* 카메라 영상과 감지 좌표 연결 */
-function getVideoPoint(x,y,w,h,boxW,boxH) {
+function getVideoPoint(x,y,w,h,boxW,boxH){
   const scale=Math.max(boxW/w,boxH/h);
-  const offsetX=(boxW-w*scale)/2;
-  const offsetY=(boxH-h*scale)/2;
-
-  return {
-    x:x*scale+offsetX,
-    y:y*scale+offsetY
+  return{
+    x:x*scale+(boxW-w*scale)/2,
+    y:y*scale+(boxH-h*scale)/2
   };
 }
 
-/* QR 테두리와 확대 미리보기 */
-function showDetection(code,w,h) {
+function showDetection(code,w,h){
   const points=[
-    code.location.topLeftCorner,
-    code.location.topRightCorner,
-    code.location.bottomRightCorner,
-    code.location.bottomLeftCorner
+    code.location.topLeftCorner,code.location.topRightCorner,
+    code.location.bottomRightCorner,code.location.bottomLeftCorner
   ];
-
   const box=$("detectionBox");
-  const container=$("video").parentElement;
-
-  const boxW=container.clientWidth;
-  const boxH=container.clientHeight;
-
-  const mapped=points.map(p=>
-    getVideoPoint(p.x,p.y,w,h,boxW,boxH)
-  );
-
-  const xs=mapped.map(p=>p.x);
-  const ys=mapped.map(p=>p.y);
-
+  const container=video.parentElement;
+  const boxW=container.clientWidth,boxH=container.clientHeight;
+  const mapped=points.map(p=>getVideoPoint(p.x,p.y,w,h,boxW,boxH));
+  const xs=mapped.map(p=>p.x),ys=mapped.map(p=>p.y);
   const left=Math.max(0,Math.min(...xs));
   const top=Math.max(0,Math.min(...ys));
   const right=Math.min(boxW,Math.max(...xs));
   const bottom=Math.min(boxH,Math.max(...ys));
-
   box.style.left=left+"px";
   box.style.top=top+"px";
   box.style.width=Math.max(2,right-left)+"px";
@@ -970,289 +563,170 @@ function showDetection(code,w,h) {
 
   const marginX=(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)))*.18;
   const marginY=(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y)))*.18;
-
   const sx=Math.max(0,Math.min(...points.map(p=>p.x))-marginX);
   const sy=Math.max(0,Math.min(...points.map(p=>p.y))-marginY);
   const ex=Math.min(w,Math.max(...points.map(p=>p.x))+marginX);
   const ey=Math.min(h,Math.max(...points.map(p=>p.y))+marginY);
-
-  const sw=Math.max(1,ex-sx);
-  const sh=Math.max(1,ey-sy);
+  const sw=Math.max(1,ex-sx),sh=Math.max(1,ey-sy);
 
   zoomCanvas.width=300;
   zoomCanvas.height=300;
-
   zoomCtx.fillStyle="#fff";
   zoomCtx.fillRect(0,0,300,300);
-
   const scale=Math.min(300/sw,300/sh);
-  const dw=sw*scale;
-  const dh=sh*scale;
-
-  zoomCtx.drawImage(
-    video,
-    sx,sy,sw,sh,
-    (300-dw)/2,(300-dh)/2,dw,dh
-  );
-
+  const dw=sw*scale,dh=sh*scale;
+  zoomCtx.drawImage(video,sx,sy,sw,sh,(300-dw)/2,(300-dh)/2,dw,dh);
   $("zoomPanel").style.display="block";
 }
 
-/* 카메라 QR 인식 */
-function scanCamera() {
+function scanCamera(){
   if(!scanning||detectionLocked)return;
-
-  if(video.readyState===video.HAVE_ENOUGH_DATA) {
-    const w=video.videoWidth;
-    const h=video.videoHeight;
-
-    if(w&&h) {
+  if(video.readyState===video.HAVE_ENOUGH_DATA){
+    const w=video.videoWidth,h=video.videoHeight;
+    if(w&&h){
       const scale=Math.min(1,1200/Math.max(w,h));
-
       canvas.width=Math.round(w*scale);
       canvas.height=Math.round(h*scale);
-
       ctx.drawImage(video,0,0,canvas.width,canvas.height);
-
-      try {
-        const data=ctx.getImageData(
-          0,0,canvas.width,canvas.height
-        );
-
-        const code=jsQR(
-          data.data,
-          data.width,
-          data.height,
-          {inversionAttempts:"attemptBoth"}
-        );
-
-        if(code&&code.data) {
+      try{
+        const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+        const code=jsQR(data.data,data.width,data.height,{inversionAttempts:"attemptBoth"});
+        if(code&&code.data){
           detectionLocked=true;
-
-          const ratioX=w/data.width;
-          const ratioY=h/data.height;
-
-          const location={
-            topLeftCorner:{
-              x:code.location.topLeftCorner.x*ratioX,
-              y:code.location.topLeftCorner.y*ratioY
-            },
-            topRightCorner:{
-              x:code.location.topRightCorner.x*ratioX,
-              y:code.location.topRightCorner.y*ratioY
-            },
-            bottomRightCorner:{
-              x:code.location.bottomRightCorner.x*ratioX,
-              y:code.location.bottomRightCorner.y*ratioY
-            },
-            bottomLeftCorner:{
-              x:code.location.bottomLeftCorner.x*ratioX,
-              y:code.location.bottomLeftCorner.y*ratioY
-            }
-          };
-
+          const ratioX=w/data.width,ratioY=h/data.height;
+          const location={};
+          ["topLeftCorner","topRightCorner","bottomRightCorner","bottomLeftCorner"].forEach(key=>{
+            location[key]={
+              x:code.location[key].x*ratioX,
+              y:code.location[key].y*ratioY
+            };
+          });
           showDetection({location},w,h);
-
-          $("status").textContent=
-            "QR 코드 감지 · 영역을 확대하고 있습니다.";
-
-          detectionTimer=setTimeout(()=>{
-            handleScan(code.data);
-          },550);
-
+          $("status").textContent="QR 코드 감지 · 분석을 시작합니다.";
+          detectionTimer=setTimeout(()=>handleScan(code.data),550);
           return;
         }
-
-      } catch(error) {
-        console.error(error);
-      }
+      }catch(error){console.error(error);}
     }
   }
-
   animationId=requestAnimationFrame(scanCamera);
 }
 
 /* 갤러리 이미지 */
-$("galleryBtn").addEventListener("click",()=>{
-  $("fileInput").click();
-});
+$("galleryBtn").addEventListener("click",()=>$("fileInput").click());
 
-async function loadImage(file) {
-  if("createImageBitmap" in window) {
-    try {
-      return await createImageBitmap(file,{
-        imageOrientation:"from-image"
-      });
-    } catch(e) {
-      return await createImageBitmap(file);
-    }
+async function loadImage(file){
+  if("createImageBitmap" in window){
+    try{return await createImageBitmap(file,{imageOrientation:"from-image"});}
+    catch(e){return await createImageBitmap(file);}
   }
-
   return new Promise((resolve,reject)=>{
     const img=new Image();
     const url=URL.createObjectURL(file);
-
-    img.onload=()=>{
-      URL.revokeObjectURL(url);
-      resolve(img);
-    };
-
-    img.onerror=()=>{
-      URL.revokeObjectURL(url);
-      reject(new Error("이미지를 열 수 없습니다."));
-    };
-
+    img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("이미지를 열 수 없습니다."));};
     img.src=url;
   });
 }
 
-function scanImagePass(source,width,height,rotation=0,mode="normal") {
+function scanImagePass(source,width,height,rotation=0,mode="normal"){
   const rotated=rotation===90||rotation===270;
-  const outW=rotated?height:width;
-  const outH=rotated?width:height;
-
+  const outW=rotated?height:width,outH=rotated?width:height;
   canvas.width=outW;
   canvas.height=outH;
-
   ctx.save();
   ctx.translate(outW/2,outH/2);
   ctx.rotate(rotation*Math.PI/180);
-
-  if(mode==="mirror") {
-    ctx.scale(-1,1);
-  }
-
+  if(mode==="mirror")ctx.scale(-1,1);
   ctx.drawImage(source,-width/2,-height/2,width,height);
   ctx.restore();
 
-  if(mode==="contrast"||mode==="gray") {
+  if(mode==="contrast"||mode==="gray"){
     const image=ctx.getImageData(0,0,outW,outH);
     const d=image.data;
-
-    for(let i=0;i<d.length;i+=4) {
-      if(mode==="gray") {
+    for(let i=0;i<d.length;i+=4){
+      if(mode==="gray"){
         const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];
         d[i]=d[i+1]=d[i+2]=v;
-      } else {
-        for(let c=0;c<3;c++) {
-          d[i+c]=Math.max(
-            0,
-            Math.min(255,(d[i+c]-128)*1.5+128)
-          );
-        }
+      }else{
+        for(let c=0;c<3;c++)d[i+c]=Math.max(0,Math.min(255,(d[i+c]-128)*1.5+128));
       }
     }
-
     ctx.putImageData(image,0,0);
   }
-
   const data=ctx.getImageData(0,0,outW,outH);
-
-  return jsQR(
-    data.data,
-    data.width,
-    data.height,
-    {inversionAttempts:"attemptBoth"}
-  );
+  return jsQR(data.data,data.width,data.height,{inversionAttempts:"attemptBoth"});
 }
 
-async function scanGalleryImage(source) {
+async function scanGalleryImage(source){
   const originalW=source.width||source.naturalWidth;
   const originalH=source.height||source.naturalHeight;
-
-  if(!originalW||!originalH) {
-    throw new Error("이미지 크기를 확인할 수 없습니다.");
-  }
-
-  if(originalW*originalH>40000000) {
-    throw new Error("이미지 해상도가 너무 큽니다. 크기를 줄여 다시 선택해 주세요.");
-  }
+  if(!originalW||!originalH)throw new Error("이미지 크기를 확인할 수 없습니다.");
+  if(originalW*originalH>40000000)throw new Error("이미지 해상도가 너무 큽니다.");
 
   const maxSide=Math.min(2400,Math.max(originalW,originalH));
   const baseScale=Math.min(1,maxSide/Math.max(originalW,originalH));
-
   const sizes=[1,.85,.65,.45,1.25];
   const rotations=[0,90,180,270];
   const modes=["normal","gray","contrast","mirror"];
-
   let attempts=0;
-  const maxAttempts=45;
 
-  for(const factor of sizes) {
+  for(const factor of sizes){
     const scale=baseScale*factor;
     const w=Math.max(1,Math.round(originalW*scale));
     const h=Math.max(1,Math.round(originalH*scale));
-
-    for(const rotation of rotations) {
-      for(const mode of modes) {
-        if(attempts>=maxAttempts) return null;
+    for(const rotation of rotations){
+      for(const mode of modes){
+        if(attempts>=45)return null;
         attempts++;
-
-        try {
-          const code=scanImagePass(
-            source,w,h,rotation,mode
-          );
-
-          if(code&&code.data) return code;
-
-        } catch(error) {
-          console.warn("QR 검사 단계 오류:",error);
-        }
+        try{
+          const code=scanImagePass(source,w,h,rotation,mode);
+          if(code&&code.data)return code;
+        }catch(error){console.warn(error);}
       }
     }
   }
-
   return null;
 }
 
 $("fileInput").addEventListener("change",async event=>{
   const file=event.target.files[0];
   if(!file)return;
-
   $("result").style.display="none";
 
-  if(!file.type.startsWith("image/")) {
+  if(!file.type.startsWith("image/")){
     $("status").textContent="이미지 파일을 선택해 주세요.";
     event.target.value="";
     return;
   }
-
-  if(file.size>15*1024*1024) {
+  if(file.size>15*1024*1024){
     $("status").textContent="15MB 이하의 이미지를 선택해 주세요.";
     event.target.value="";
     return;
   }
 
   stopCamera();
-
-  if(typeof jsQR!=="function") {
+  if(typeof jsQR!=="function"){
     $("status").textContent="QR 인식 라이브러리를 불러오지 못했습니다.";
     event.target.value="";
     return;
   }
 
-  $("status").textContent="이미지를 여러 방식으로 분석하고 있습니다...";
-
+  $("status").textContent="이미지를 분석하고 있습니다...";
   let bitmap=null;
-
-  try {
+  try{
     bitmap=await loadImage(file);
     const code=await scanGalleryImage(bitmap);
-
-    if(code) {
-      handleScan(code.data);
-      $("status").textContent="갤러리 이미지에서 QR 코드를 인식했습니다.";
-    } else {
-      $("status").textContent="QR 코드를 찾지 못했습니다. QR이 선명하게 보이는지 확인해 주세요.";
+    if(code){
+      await handleScan(code.data);
+      $("status").textContent="갤러리 QR 인식 및 분석 완료";
+    }else{
+      $("status").textContent="QR 코드를 찾지 못했습니다. 이미지를 확인해 주세요.";
     }
-
-  } catch(error) {
+  }catch(error){
     $("status").textContent="이미지 처리 오류: "+error.message;
-
-  } finally {
-    if(bitmap&&typeof bitmap.close==="function") {
-      bitmap.close();
-    }
+  }finally{
+    if(bitmap&&typeof bitmap.close==="function")bitmap.close();
     event.target.value="";
   }
 });
@@ -1260,15 +734,9 @@ $("fileInput").addEventListener("change",async event=>{
 /* 웹사이트 이동 */
 $("openBtn").addEventListener("click",()=>{
   if(!currentResult||!currentResult.allow||!currentResult.url)return;
-
   const checked=analyzeURL(currentResult.url);
-
-  if(checked.allow&&checked.url===currentResult.url) {
-    window.open(
-      checked.url,
-      "_blank",
-      "noopener,noreferrer"
-    );
+  if(checked.allow&&checked.url===currentResult.url){
+    window.open(checked.url,"_blank","noopener,noreferrer");
   }
 });
 
@@ -1277,90 +745,55 @@ $("againBtn").addEventListener("click",()=>{
   currentResult=null;
   $("result").style.display="none";
   $("status").textContent="다시 스캔할 방법을 선택해 주세요.";
-  $("result").scrollIntoView({
-    behavior:"smooth",
-    block:"nearest"
-  });
 });
 
 /* 검사 기록 */
-function getHistory() {
-  try {
-    const data=JSON.parse(
-      localStorage.getItem(HISTORY_KEY)||"[]"
-    );
-
+function getHistory(){
+  try{
+    const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
     return Array.isArray(data)?data:[];
-
-  } catch {
-    return [];
-  }
+  }catch{return [];}
 }
 
-function saveHistory(raw,result) {
+function saveHistory(raw,result){
   const history=getHistory();
-
   history.unshift({
-    url:raw,
-    score:result.score,
-    level:result.level,
-    title:result.title,
-    description:result.description,
-    reasons:result.reasons,
-    isURL:result.isURL,
-    allow:result.allow,
-    checkedURL:result.url,
+    url:raw,score:result.score,level:result.level,
+    title:result.title,description:result.description,
+    reasons:result.reasons,isURL:result.isURL,
+    allow:result.allow,checkedURL:result.url,
     date:new Date().toISOString()
   });
-
-  try {
-    localStorage.setItem(
-      HISTORY_KEY,
-      JSON.stringify(history.slice(0,MAX_HISTORY))
-    );
-  } catch {
-    $("status").textContent=
-      "검사는 완료했지만 기록 저장에 실패했습니다.";
+  try{
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,MAX_HISTORY)));
+  }catch{
+    $("status").textContent="검사는 완료했지만 기록 저장에 실패했습니다.";
   }
-
   renderHistory();
 }
 
-/* 기록 선택 시 이전 결과 복원 */
-function restoreHistory(item,card) {
+function restoreHistory(item,card){
   stopCamera();
-
   const result={
-    score:item.score,
-    level:item.level,
+    score:item.score,level:item.level,
     title:item.title||"확인 필요",
     description:item.description||"저장된 검사 결과입니다.",
-    reasons:Array.isArray(item.reasons)
-      ?item.reasons
-      :["이전 버전에서 저장된 기록입니다. 다시 검사하면 자세한 분석을 확인할 수 있습니다."],
-    isURL:item.isURL!==false,
-    allow:item.allow===true,
+    reasons:Array.isArray(item.reasons)?item.reasons:["이전 검사 기록입니다."],
+    isURL:item.isURL!==false,allow:item.allow===true,
     url:item.checkedURL||null
   };
-
-  document.querySelectorAll(".history-item").forEach(el=>{
-    el.classList.remove("selected");
-  });
-
-  if(card) card.classList.add("selected");
-
+  document.querySelectorAll(".history-item").forEach(el=>el.classList.remove("selected"));
+  if(card)card.classList.add("selected");
   $("status").textContent="이전 검사 기록을 불러왔습니다.";
-
   displayResult(item.url,result,false);
 }
 
-function renderHistory() {
+function renderHistory(){
   const history=getHistory();
   const container=$("historyList");
-
   container.replaceChildren();
 
-  if(!history.length) {
+  if(!history.length){
     const empty=document.createElement("div");
     empty.className="empty";
     empty.textContent="아직 검사한 기록이 없습니다.";
@@ -1371,58 +804,37 @@ function renderHistory() {
   history.forEach(item=>{
     const card=document.createElement("div");
     card.className="history-item";
-
     const top=document.createElement("div");
     top.className="history-top";
-
     const url=document.createElement("div");
     url.className="history-url";
     url.textContent=item.url;
-
     const tag=document.createElement("span");
     tag.className="tag "+item.level;
-
     tag.textContent={
-      safe:"낮은 위험",
-      caution:"주의",
-      danger:"위험",
-      critical:"매우 위험"
+      safe:"낮은 위험",caution:"주의",danger:"위험",critical:"매우 위험"
     }[item.level]||"확인 필요";
-
     top.append(url,tag);
 
     const date=document.createElement("div");
     date.className="history-date";
-
     const parsedDate=new Date(item.date);
-
-    date.textContent=(
-      Number.isNaN(parsedDate.getTime())
-        ?""
-        :parsedDate.toLocaleString("ko-KR")
-    )+" · 위험도 "+item.score+"점 · 결과 보기";
-
+    date.textContent=(Number.isNaN(parsedDate.getTime())?"":parsedDate.toLocaleString("ko-KR"))+
+      " · 위험도 "+item.score+"점 · 결과 보기";
     card.append(top,date);
-
-    card.addEventListener("click",()=>{
-      restoreHistory(item,card);
-    });
-
+    card.addEventListener("click",()=>restoreHistory(item,card));
     container.appendChild(card);
   });
 }
 
 $("clearHistory").addEventListener("click",()=>{
   if(!confirm("모든 검사 기록을 삭제할까요?"))return;
-
   localStorage.removeItem(HISTORY_KEY);
   renderHistory();
-
   $("status").textContent="검사 기록을 삭제했습니다.";
 });
 
 renderHistory();
-
 </script>
 </body>
 </html>
