@@ -56,7 +56,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .result.suspicious{border-top-color:#d18b27}
 .result.danger{border-top-color:var(--red)}
 .result.critical{border-top-color:var(--darkred)}
-
 .result-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .result-title{font-size:18px;font-weight:850}
 .level-tag{font-size:10px;padding:5px 8px;font-weight:800;background:#edf1f6}
@@ -65,7 +64,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .suspicious .level-tag{color:#a96b12;background:#fff3dc}
 .danger .level-tag{color:var(--red);background:#fff0f0}
 .critical .level-tag{color:white;background:var(--darkred)}
-
 .result-desc{color:#718096;font-size:12px;line-height:1.7;margin:12px 0 17px}
 .score-card{background:#f5f7fa;border:1px solid #e9edf2;padding:14px}
 .score-top{display:flex;justify-content:space-between;font-size:11px;font-weight:750}
@@ -77,7 +75,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .suspicious .score-fill{background:#d18b27}
 .danger .score-fill{background:var(--red)}
 .critical .score-fill{background:var(--darkred)}
-
 .url-label{font-size:11px;font-weight:800;margin:18px 0 8px}
 .url-box{background:#f5f7fa;border:1px solid #e9edf2;padding:12px;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
 .reason-list{padding:0;list-style:none;margin:8px 0 0}
@@ -86,7 +83,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .reason-list .positive::before{color:var(--green)}
 .warning-note{background:#fff8e9;color:#87651f;padding:11px;font-size:10px;line-height:1.7;margin-top:14px}
 .result .btn{width:100%;margin-top:10px}
-
 .history{border-top:1px solid var(--border);margin-top:28px;padding-top:21px}
 .history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
 .history-head .section-title{margin:0}
@@ -106,7 +102,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notice{margin-top:22px;background:#f5f7fa;border-left:3px solid #aab6c6;padding:13px;color:#77869a;font-size:10px;line-height:1.8}
 .footer{text-align:center;color:#a0aabc;font-size:9px;margin-top:23px}
 #fileInput,#canvas{display:none}
-
 @media(min-width:600px){
   body{padding:25px 0}
   .app{border:1px solid #e5e9ef;box-shadow:0 8px 30px rgba(20,40,70,.06)}
@@ -197,7 +192,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script>
 "use strict";
 
-/* Cloudflare Worker 주소 */
 const SECURITY_API_URL="https://safeqr-api.junsub1002.workers.dev";
 const API_TIMEOUT=15000;
 
@@ -231,9 +225,13 @@ const suspiciousWords=[
 
 const suspiciousTLDs=["zip","mov","top","xyz","click","work"];
 
-function setStatus(message,type=""){
-  $("status").textContent=message;
-  $("status").className="status"+(type?" "+type:"");
+/* 복합 위험 가산점 */
+function getCombinationBonus(categoryCount){
+  if(categoryCount>=5)return 20;
+  if(categoryCount===4)return 15;
+  if(categoryCount===3)return 10;
+  if(categoryCount===2)return 5;
+  return 0;
 }
 
 /* URL 위험도 분석 */
@@ -276,38 +274,69 @@ function analyzeURL(raw){
   result.url=parsed.href;
 
   let score=0;
-  let seriousSignals=0;
 
-  function addRisk(points,message,serious=false){
+  /*
+   * 서로 다른 위험 유형을 기록한다.
+   * 같은 유형에 속한 위험 신호가 여러 개여도
+   * 복합 위험 가산점 계산에서는 한 번만 센다.
+   */
+  const riskCategories=new Set();
+
+  function addRisk(points,message,category){
     score+=points;
-    if(serious)seriousSignals++;
+    if(category)riskCategories.add(category);
     result.reasons.push(message+" (+"+points+"점)");
   }
 
+  /* URL에 사용자 이름 또는 비밀번호가 포함된 경우 */
   if(parsed.username||parsed.password){
-    addRisk(100,"URL 내부에 사용자 이름 또는 비밀번호가 포함됨",true);
+    addRisk(
+      100,
+      "URL 내부에 사용자 이름 또는 비밀번호가 포함됨",
+      "url_credentials"
+    );
     score=100;
   }
 
+  /* 1. 연결 보안 */
   if(parsed.protocol==="http:"){
-    addRisk(10,"암호화되지 않은 HTTP 연결");
+    addRisk(
+      10,
+      "암호화되지 않은 HTTP 연결",
+      "connection"
+    );
   }
 
+  /* 2. URL 단축 */
   if(shortDomains.includes(host)){
-    addRisk(25,"URL 단축 서비스 사용",true);
+    addRisk(
+      25,
+      "URL 단축 서비스 사용",
+      "shortening"
+    );
   }
 
+  /* 3. 도메인 식별 */
   const ipv4=/^(?:\d{1,3}\.){3}\d{1,3}$/;
   const ipv6=/^\[[0-9a-f:]+\]$/i;
 
   if(ipv4.test(host)||ipv6.test(host)){
-    addRisk(25,"도메인 대신 IP 주소 사용",true);
+    addRisk(
+      25,
+      "도메인 대신 IP 주소 사용",
+      "host_identity"
+    );
   }
 
   if(host.includes("xn--")){
-    addRisk(20,"문자 모양을 이용한 도메인 위장 가능성",true);
+    addRisk(
+      20,
+      "문자 모양을 이용한 도메인 위장 가능성",
+      "host_identity"
+    );
   }
 
+  /* 4. 인증·결제 관련 내용 */
   const fullText=(host+parsed.pathname+parsed.search).toLowerCase();
   const foundWords=suspiciousWords.filter(word=>fullText.includes(word));
 
@@ -315,36 +344,67 @@ function analyzeURL(raw){
     addRisk(
       Math.min(foundWords.length*12,30),
       "인증·결제 관련 키워드 발견: "+foundWords.join(", "),
-      foundWords.length>=2
+      "content"
     );
   }
 
+  /* 5. URL 구조 */
   if(parsed.href.length>200){
-    addRisk(8,"비정상적으로 긴 URL");
+    addRisk(
+      8,
+      "비정상적으로 긴 URL",
+      "url_structure"
+    );
   }
 
   const labels=host.split(".");
 
   if(labels.length>=6){
-    addRisk(12,"하위 도메인이 지나치게 많음");
+    addRisk(
+      12,
+      "하위 도메인이 지나치게 많음",
+      "url_structure"
+    );
   }
 
+  /* 6. 통신 포트 */
   if(parsed.port&&!["80","443"].includes(parsed.port)){
-    addRisk(15,"일반적이지 않은 통신 포트",true);
+    addRisk(
+      15,
+      "일반적이지 않은 통신 포트",
+      "port"
+    );
   }
 
+  /* 7. 최상위 도메인 */
   const tld=labels[labels.length-1];
 
   if(suspiciousTLDs.includes(tld)){
-    addRisk(15,"주의가 필요한 최상위 도메인");
+    addRisk(
+      15,
+      "주의가 필요한 최상위 도메인",
+      "tld"
+    );
   }
 
-  if(seriousSignals>=2){
-    score+=15;
-    result.reasons.push("중요 위험 신호가 여러 개 동시에 발견됨 (+15점)");
+  /*
+   * 복합 위험 계산
+   * 같은 유형의 위험은 중복 계산하지 않는다.
+   */
+  const categoryCount=riskCategories.size;
+  const combinationBonus=getCombinationBonus(categoryCount);
+
+  if(combinationBonus>0){
+    score+=combinationBonus;
+
+    result.reasons.push(
+      "서로 다른 위험 유형 "+categoryCount+
+      "개가 동시에 발견됨 (복합 위험 +"+
+      combinationBonus+"점)"
+    );
   }
 
-  result.score=Math.min(score,100);
+  result.score=Math.min(Math.round(score),100);
 
   updateRiskLevel(result);
 
@@ -355,7 +415,7 @@ function analyzeURL(raw){
   return result;
 }
 
-/* 새로운 5단계 위험도 판정 */
+/* 5단계 위험도 판정 */
 function updateRiskLevel(r){
   if(r.score>=80){
     r.level="critical";
@@ -379,7 +439,6 @@ function updateRiskLevel(r){
     r.description="검사한 항목에서 뚜렷한 위험 신호가 적게 발견되었습니다.";
   }
 
-  // 외부 데이터베이스 확인 전에는 접속을 허용하지 않음
   r.allow=false;
 }
 
@@ -544,7 +603,7 @@ async function handleScan(raw){
 
       updateRiskLevel(result);
 
-      // 조회 성공 + 낮은 위험 점수일 때만 접속 허용
+      /* 조회 성공 + 낮은 위험 점수일 때만 접속 허용 */
       result.allow=result.score<15;
     }
 
