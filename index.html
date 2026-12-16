@@ -212,6 +212,13 @@ let detectionLocked=false;
 const MAX_HISTORY=30;
 const HISTORY_KEY="safeqr_history_v2";
 
+/* 상태 메시지 표시 함수 - 기존 코드에서 누락되어 있던 부분 */
+function setStatus(message,type=""){
+  const status=$("status");
+  status.textContent=message;
+  status.className="status"+(type?" "+type:"");
+}
+
 const shortDomains=[
  "bit.ly","tinyurl.com","t.co","goo.gl","is.gd",
  "cutt.ly","ow.ly","shorturl.at","rb.gy","rebrand.ly"
@@ -225,7 +232,6 @@ const suspiciousWords=[
 
 const suspiciousTLDs=["zip","mov","top","xyz","click","work"];
 
-/* 복합 위험 가산점 */
 function getCombinationBonus(categoryCount){
   if(categoryCount>=5)return 20;
   if(categoryCount===4)return 15;
@@ -234,7 +240,6 @@ function getCombinationBonus(categoryCount){
   return 0;
 }
 
-/* URL 위험도 분석 */
 function analyzeURL(raw){
   const result={
     score:0,level:"safe",title:"낮은 위험",
@@ -274,12 +279,6 @@ function analyzeURL(raw){
   result.url=parsed.href;
 
   let score=0;
-
-  /*
-   * 서로 다른 위험 유형을 기록한다.
-   * 같은 유형에 속한 위험 신호가 여러 개여도
-   * 복합 위험 가산점 계산에서는 한 번만 센다.
-   */
   const riskCategories=new Set();
 
   function addRisk(points,message,category){
@@ -288,55 +287,30 @@ function analyzeURL(raw){
     result.reasons.push(message+" (+"+points+"점)");
   }
 
-  /* URL에 사용자 이름 또는 비밀번호가 포함된 경우 */
   if(parsed.username||parsed.password){
-    addRisk(
-      100,
-      "URL 내부에 사용자 이름 또는 비밀번호가 포함됨",
-      "url_credentials"
-    );
+    addRisk(100,"URL 내부에 사용자 이름 또는 비밀번호가 포함됨","url_credentials");
     score=100;
   }
 
-  /* 1. 연결 보안 */
   if(parsed.protocol==="http:"){
-    addRisk(
-      10,
-      "암호화되지 않은 HTTP 연결",
-      "connection"
-    );
+    addRisk(10,"암호화되지 않은 HTTP 연결","connection");
   }
 
-  /* 2. URL 단축 */
   if(shortDomains.includes(host)){
-    addRisk(
-      25,
-      "URL 단축 서비스 사용",
-      "shortening"
-    );
+    addRisk(25,"URL 단축 서비스 사용","shortening");
   }
 
-  /* 3. 도메인 식별 */
   const ipv4=/^(?:\d{1,3}\.){3}\d{1,3}$/;
   const ipv6=/^\[[0-9a-f:]+\]$/i;
 
   if(ipv4.test(host)||ipv6.test(host)){
-    addRisk(
-      25,
-      "도메인 대신 IP 주소 사용",
-      "host_identity"
-    );
+    addRisk(25,"도메인 대신 IP 주소 사용","host_identity");
   }
 
   if(host.includes("xn--")){
-    addRisk(
-      20,
-      "문자 모양을 이용한 도메인 위장 가능성",
-      "host_identity"
-    );
+    addRisk(20,"문자 모양을 이용한 도메인 위장 가능성","host_identity");
   }
 
-  /* 4. 인증·결제 관련 내용 */
   const fullText=(host+parsed.pathname+parsed.search).toLowerCase();
   const foundWords=suspiciousWords.filter(word=>fullText.includes(word));
 
@@ -348,55 +322,31 @@ function analyzeURL(raw){
     );
   }
 
-  /* 5. URL 구조 */
   if(parsed.href.length>200){
-    addRisk(
-      8,
-      "비정상적으로 긴 URL",
-      "url_structure"
-    );
+    addRisk(8,"비정상적으로 긴 URL","url_structure");
   }
 
   const labels=host.split(".");
 
   if(labels.length>=6){
-    addRisk(
-      12,
-      "하위 도메인이 지나치게 많음",
-      "url_structure"
-    );
+    addRisk(12,"하위 도메인이 지나치게 많음","url_structure");
   }
 
-  /* 6. 통신 포트 */
   if(parsed.port&&!["80","443"].includes(parsed.port)){
-    addRisk(
-      15,
-      "일반적이지 않은 통신 포트",
-      "port"
-    );
+    addRisk(15,"일반적이지 않은 통신 포트","port");
   }
 
-  /* 7. 최상위 도메인 */
   const tld=labels[labels.length-1];
 
   if(suspiciousTLDs.includes(tld)){
-    addRisk(
-      15,
-      "주의가 필요한 최상위 도메인",
-      "tld"
-    );
+    addRisk(15,"주의가 필요한 최상위 도메인","tld");
   }
 
-  /*
-   * 복합 위험 계산
-   * 같은 유형의 위험은 중복 계산하지 않는다.
-   */
   const categoryCount=riskCategories.size;
   const combinationBonus=getCombinationBonus(categoryCount);
 
   if(combinationBonus>0){
     score+=combinationBonus;
-
     result.reasons.push(
       "서로 다른 위험 유형 "+categoryCount+
       "개가 동시에 발견됨 (복합 위험 +"+
@@ -405,7 +355,6 @@ function analyzeURL(raw){
   }
 
   result.score=Math.min(Math.round(score),100);
-
   updateRiskLevel(result);
 
   if(!result.reasons.length){
@@ -415,7 +364,6 @@ function analyzeURL(raw){
   return result;
 }
 
-/* 5단계 위험도 판정 */
 function updateRiskLevel(r){
   if(r.score>=80){
     r.level="critical";
@@ -442,7 +390,6 @@ function updateRiskLevel(r){
   r.allow=false;
 }
 
-/* 결과 표시 */
 function displayResult(raw,r,save=true){
   currentResult=r;
   $("result").style.display="block";
@@ -468,25 +415,19 @@ function displayResult(raw,r,save=true){
   r.reasons.forEach(reason=>{
     const li=document.createElement("li");
     li.textContent=reason;
-
     if(r.score===0)li.className="positive";
-
     list.appendChild(li);
   });
 
   $("openBtn").disabled=!r.allow||!r.isURL;
-  $("openBtn").textContent=
-    r.allow?"사이트로 이동하기":"검사 완료 후 접속 가능";
+  $("openBtn").textContent=r.allow?"사이트로 이동하기":"검사 완료 후 접속 가능";
 
   if(!r.isURL){
-    $("warningNote").textContent=
-      "이 QR은 웹사이트 주소가 아닙니다. URL 위험도 분석은 수행하지 않았습니다.";
+    $("warningNote").textContent="이 QR은 웹사이트 주소가 아닙니다. URL 위험도 분석은 수행하지 않았습니다.";
   }else if(r.databaseError){
-    $("warningNote").textContent=
-      "외부 데이터베이스 조회에 실패했습니다. 검사가 완료되지 않았으므로 사이트 접속을 차단했습니다.";
+    $("warningNote").textContent="외부 데이터베이스 조회에 실패했습니다. 검사가 완료되지 않았으므로 사이트 접속을 차단했습니다.";
   }else{
-    $("warningNote").textContent=
-      "낮은 점수도 안전을 보장하지 않습니다. 알려지지 않은 위험 사이트는 탐지되지 않을 수 있습니다.";
+    $("warningNote").textContent="낮은 점수도 안전을 보장하지 않습니다. 알려지지 않은 위험 사이트는 탐지되지 않을 수 있습니다.";
   }
 
   if(save&&r.isURL)saveHistory(raw,r);
@@ -498,7 +439,6 @@ function displayResult(raw,r,save=true){
   $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-/* 서버 오류 응답 읽기 */
 async function readServerError(response){
   let detail="";
 
@@ -511,11 +451,9 @@ async function readServerError(response){
     }catch{}
   }
 
-  return "서버 응답 오류 HTTP "+response.status+
-    (detail?" · "+detail:"");
+  return "서버 응답 오류 HTTP "+response.status+(detail?" · "+detail:"");
 }
 
-/* 외부 데이터베이스 검사 */
 async function checkExternalDatabase(url){
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),API_TIMEOUT);
@@ -529,9 +467,7 @@ async function checkExternalDatabase(url){
       cache:"no-store"
     });
 
-    if(!response.ok){
-      throw new Error(await readServerError(response));
-    }
+    if(!response.ok)throw new Error(await readServerError(response));
 
     let data;
 
@@ -551,7 +487,6 @@ async function checkExternalDatabase(url){
   }
 }
 
-/* 공통 QR 분석 */
 async function handleScan(raw){
   stopCamera();
 
@@ -564,11 +499,7 @@ async function handleScan(raw){
   }
 
   $("result").style.display="none";
-
-  setStatus(
-    "1/2 기본 URL 분석 완료 · 외부 데이터베이스 연결 중...",
-    "loading"
-  );
+  setStatus("1/2 기본 URL 분석 완료 · 외부 데이터베이스 연결 중...","loading");
 
   let databaseChecked=false;
 
@@ -582,14 +513,9 @@ async function handleScan(raw){
       result.score=100;
       result.level="critical";
       result.title="위험 URL 발견";
-      result.description=
-        "외부 보안 데이터베이스에서 알려진 위험 URL과 일치하는 항목이 발견되었습니다.";
-
+      result.description="외부 보안 데이터베이스에서 알려진 위험 URL과 일치하는 항목이 발견되었습니다.";
       result.allow=false;
-
-      result.reasons.unshift(
-        "Google Safe Browsing 위험 URL 목록과 일치함"
-      );
+      result.reasons.unshift("Google Safe Browsing 위험 URL 목록과 일치함");
 
       if(Array.isArray(data.threats)){
         data.threats.forEach(threat=>{
@@ -597,13 +523,8 @@ async function handleScan(raw){
         });
       }
     }else{
-      result.reasons.push(
-        "외부 데이터베이스 조회 완료 · 일치 항목 없음 (안전 보장 아님)"
-      );
-
+      result.reasons.push("외부 데이터베이스 조회 완료 · 일치 항목 없음 (안전 보장 아님)");
       updateRiskLevel(result);
-
-      /* 조회 성공 + 낮은 위험 점수일 때만 접속 허용 */
       result.allow=result.score<15;
     }
 
@@ -615,11 +536,7 @@ async function handleScan(raw){
     result.databaseError=message;
     result.databaseChecked=false;
     result.allow=false;
-
-    result.reasons.push(
-      "외부 데이터베이스 조회 실패: "+message
-    );
-
+    result.reasons.push("외부 데이터베이스 조회 실패: "+message);
     console.error("SafeQR 외부 조회 오류:",error);
   }
 
@@ -632,17 +549,10 @@ async function handleScan(raw){
       "success"
     );
 
-    $("warningNote").textContent=
-      "Google Safe Browsing 조회에서 일치 항목이 없더라도 안전을 보장하지 않습니다. 알려지지 않은 위험 사이트는 탐지되지 않을 수 있습니다.";
+    $("warningNote").textContent="Google Safe Browsing 조회에서 일치 항목이 없더라도 안전을 보장하지 않습니다. 알려지지 않은 위험 사이트는 탐지되지 않을 수 있습니다.";
   }else{
-    setStatus(
-      "외부 데이터베이스 조회 실패: "+
-      (result.databaseError||"원인을 확인할 수 없습니다."),
-      "error"
-    );
-
-    $("warningNote").textContent=
-      "외부 데이터베이스 조회에 실패했습니다. 기본 URL 규칙 분석만 완료된 상태이므로 사이트 접속을 차단했습니다.";
+    setStatus("외부 데이터베이스 조회 실패: "+(result.databaseError||"원인을 확인할 수 없습니다."),"error");
+    $("warningNote").textContent="외부 데이터베이스 조회에 실패했습니다. 기본 URL 규칙 분석만 완료된 상태이므로 사이트 접속을 차단했습니다.";
   }
 }
 
@@ -728,7 +638,6 @@ $("stopBtn").addEventListener("click",()=>{
 
 function getVideoPoint(x,y,w,h,boxW,boxH){
   const scale=Math.max(boxW/w,boxH/h);
-
   return{
     x:x*scale+(boxW-w*scale)/2,
     y:y*scale+(boxH-h*scale)/2
@@ -748,10 +657,7 @@ function showDetection(code,w,h){
   const boxW=container.clientWidth;
   const boxH=container.clientHeight;
 
-  const mapped=points.map(p=>
-    getVideoPoint(p.x,p.y,w,h,boxW,boxH)
-  );
-
+  const mapped=points.map(p=>getVideoPoint(p.x,p.y,w,h,boxW,boxH));
   const xs=mapped.map(p=>p.x);
   const ys=mapped.map(p=>p.y);
 
@@ -766,13 +672,8 @@ function showDetection(code,w,h){
   box.style.height=Math.max(2,bottom-top)+"px";
   box.style.display="block";
 
-  const marginX=
-    (Math.max(...points.map(p=>p.x))-
-    Math.min(...points.map(p=>p.x)))*.18;
-
-  const marginY=
-    (Math.max(...points.map(p=>p.y))-
-    Math.min(...points.map(p=>p.y)))*.18;
+  const marginX=(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)))*.18;
+  const marginY=(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y)))*.18;
 
   const sx=Math.max(0,Math.min(...points.map(p=>p.x))-marginX);
   const sy=Math.max(0,Math.min(...points.map(p=>p.y))-marginY);
@@ -784,7 +685,6 @@ function showDetection(code,w,h){
 
   zoomCanvas.width=300;
   zoomCanvas.height=300;
-
   zoomCtx.fillStyle="#fff";
   zoomCtx.fillRect(0,0,300,300);
 
@@ -792,11 +692,7 @@ function showDetection(code,w,h){
   const dw=sw*scale;
   const dh=sh*scale;
 
-  zoomCtx.drawImage(
-    video,sx,sy,sw,sh,
-    (300-dw)/2,(300-dh)/2,dw,dh
-  );
-
+  zoomCtx.drawImage(video,sx,sy,sw,sh,(300-dw)/2,(300-dh)/2,dw,dh);
   $("zoomPanel").style.display="block";
 }
 
@@ -809,21 +705,13 @@ function scanCamera(){
 
     if(w&&h){
       const scale=Math.min(1,1200/Math.max(w,h));
-
       canvas.width=Math.round(w*scale);
       canvas.height=Math.round(h*scale);
-
       ctx.drawImage(video,0,0,canvas.width,canvas.height);
 
       try{
-        const data=ctx.getImageData(
-          0,0,canvas.width,canvas.height
-        );
-
-        const code=jsQR(
-          data.data,data.width,data.height,
-          {inversionAttempts:"attemptBoth"}
-        );
+        const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+        const code=jsQR(data.data,data.width,data.height,{inversionAttempts:"attemptBoth"});
 
         if(code&&code.data){
           detectionLocked=true;
@@ -832,10 +720,7 @@ function scanCamera(){
           const ratioY=h/data.height;
           const location={};
 
-          [
-            "topLeftCorner","topRightCorner",
-            "bottomRightCorner","bottomLeftCorner"
-          ].forEach(key=>{
+          ["topLeftCorner","topRightCorner","bottomRightCorner","bottomLeftCorner"].forEach(key=>{
             location[key]={
               x:code.location[key].x*ratioX,
               y:code.location[key].y*ratioY
@@ -843,11 +728,7 @@ function scanCamera(){
           });
 
           showDetection({location},w,h);
-
-          setStatus(
-            "QR 코드 감지 · 분석을 시작합니다.",
-            "loading"
-          );
+          setStatus("QR 코드 감지 · 분석을 시작합니다.","loading");
 
           detectionTimer=setTimeout(()=>{
             handleScan(code.data);
@@ -865,17 +746,17 @@ function scanCamera(){
 }
 
 /* 갤러리 이미지 */
-$("galleryBtn").addEventListener(
-  "click",
-  ()=>$("fileInput").click()
-);
+$("galleryBtn").addEventListener("click",()=>{
+  setStatus("갤러리 선택창을 여는 중...","loading");
+  const input=$("fileInput");
+  input.value="";
+  input.click();
+});
 
 async function loadImage(file){
   if("createImageBitmap" in window){
     try{
-      return await createImageBitmap(
-        file,{imageOrientation:"from-image"}
-      );
+      return await createImageBitmap(file,{imageOrientation:"from-image"});
     }catch(e){
       return await createImageBitmap(file);
     }
@@ -899,9 +780,7 @@ async function loadImage(file){
   });
 }
 
-function scanImagePass(
-  source,width,height,rotation=0,mode="normal"
-){
+function scanImagePass(source,width,height,rotation=0,mode="normal"){
   const rotated=rotation===90||rotation===270;
   const outW=rotated?height:width;
   const outH=rotated?width:height;
@@ -915,10 +794,7 @@ function scanImagePass(
 
   if(mode==="mirror")ctx.scale(-1,1);
 
-  ctx.drawImage(
-    source,-width/2,-height/2,width,height
-  );
-
+  ctx.drawImage(source,-width/2,-height/2,width,height);
   ctx.restore();
 
   if(mode==="contrast"||mode==="gray"){
@@ -927,16 +803,11 @@ function scanImagePass(
 
     for(let i=0;i<d.length;i+=4){
       if(mode==="gray"){
-        const v=
-          .299*d[i]+.587*d[i+1]+.114*d[i+2];
-
+        const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];
         d[i]=d[i+1]=d[i+2]=v;
       }else{
         for(let c=0;c<3;c++){
-          d[i+c]=Math.max(
-            0,
-            Math.min(255,(d[i+c]-128)*1.5+128)
-          );
+          d[i+c]=Math.max(0,Math.min(255,(d[i+c]-128)*1.5+128));
         }
       }
     }
@@ -945,11 +816,7 @@ function scanImagePass(
   }
 
   const data=ctx.getImageData(0,0,outW,outH);
-
-  return jsQR(
-    data.data,data.width,data.height,
-    {inversionAttempts:"attemptBoth"}
-  );
+  return jsQR(data.data,data.width,data.height,{inversionAttempts:"attemptBoth"});
 }
 
 async function scanGalleryImage(source){
@@ -964,14 +831,8 @@ async function scanGalleryImage(source){
     throw new Error("이미지 해상도가 너무 큽니다.");
   }
 
-  const maxSide=Math.min(
-    2400,Math.max(originalW,originalH)
-  );
-
-  const baseScale=Math.min(
-    1,maxSide/Math.max(originalW,originalH)
-  );
-
+  const maxSide=Math.min(2400,Math.max(originalW,originalH));
+  const baseScale=Math.min(1,maxSide/Math.max(originalW,originalH));
   const sizes=[1,.85,.65,.45,1.25];
   const rotations=[0,90,180,270];
   const modes=["normal","gray","contrast","mirror"];
@@ -990,16 +851,10 @@ async function scanGalleryImage(source){
         attempts++;
 
         try{
-          const code=scanImagePass(
-            source,w,h,rotation,mode
-          );
-
+          const code=scanImagePass(source,w,h,rotation,mode);
           if(code&&code.data)return code;
-
         }catch(error){
-          console.warn(
-            "이미지 인식 시도 실패:",error
-          );
+          console.warn("이미지 인식 시도 실패:",error);
         }
       }
     }
@@ -1010,7 +865,6 @@ async function scanGalleryImage(source){
 
 $("fileInput").addEventListener("change",async event=>{
   const file=event.target.files[0];
-
   if(!file)return;
 
   $("result").style.display="none";
@@ -1022,11 +876,7 @@ $("fileInput").addEventListener("change",async event=>{
   }
 
   if(file.size>15*1024*1024){
-    setStatus(
-      "15MB 이하의 이미지를 선택해 주세요.",
-      "error"
-    );
-
+    setStatus("15MB 이하의 이미지를 선택해 주세요.","error");
     event.target.value="";
     return;
   }
@@ -1034,67 +884,43 @@ $("fileInput").addEventListener("change",async event=>{
   stopCamera();
 
   if(typeof jsQR!=="function"){
-    setStatus(
-      "QR 인식 라이브러리를 불러오지 못했습니다.",
-      "error"
-    );
-
+    setStatus("QR 인식 라이브러리를 불러오지 못했습니다.","error");
     event.target.value="";
     return;
   }
 
-  setStatus(
-    "갤러리 이미지를 분석하고 있습니다...",
-    "loading"
-  );
+  setStatus("갤러리 이미지를 분석하고 있습니다...","loading");
 
   let bitmap=null;
 
   try{
     bitmap=await loadImage(file);
-
     const code=await scanGalleryImage(bitmap);
 
     if(code){
       await handleScan(code.data);
     }else{
-      setStatus(
-        "QR 코드를 찾지 못했습니다. 이미지를 확인해 주세요.",
-        "error"
-      );
+      setStatus("QR 코드를 찾지 못했습니다. 이미지를 확인해 주세요.","error");
     }
 
   }catch(error){
-    setStatus(
-      "이미지 처리 오류: "+error.message,
-      "error"
-    );
+    setStatus("이미지 처리 오류: "+error.message,"error");
   }finally{
     if(bitmap&&typeof bitmap.close==="function"){
       bitmap.close();
     }
-
     event.target.value="";
   }
 });
 
 /* 웹사이트 이동 */
 $("openBtn").addEventListener("click",()=>{
-  if(
-    !currentResult||
-    !currentResult.allow||
-    !currentResult.url||
-    !currentResult.databaseChecked
-  )return;
+  if(!currentResult||!currentResult.allow||!currentResult.url||!currentResult.databaseChecked)return;
 
   const checked=analyzeURL(currentResult.url);
 
   if(checked.url===currentResult.url&&checked.score<15){
-    window.open(
-      checked.url,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    window.open(checked.url,"_blank","noopener,noreferrer");
   }
 });
 
@@ -1108,10 +934,7 @@ $("againBtn").addEventListener("click",()=>{
 /* 검사 기록 */
 function getHistory(){
   try{
-    const data=JSON.parse(
-      localStorage.getItem(HISTORY_KEY)||"[]"
-    );
-
+    const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
     return Array.isArray(data)?data:[];
   }catch{
     return [];
@@ -1137,10 +960,7 @@ function saveHistory(raw,result){
   });
 
   try{
-    localStorage.setItem(
-      HISTORY_KEY,
-      JSON.stringify(history.slice(0,MAX_HISTORY))
-    );
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,MAX_HISTORY)));
   }catch{
     console.warn("검사 기록 저장 실패");
   }
@@ -1156,9 +976,7 @@ function restoreHistory(item,card){
     level:item.level,
     title:item.title||"확인 필요",
     description:item.description||"저장된 검사 결과입니다.",
-    reasons:Array.isArray(item.reasons)
-      ?item.reasons
-      :["이전 검사 기록입니다."],
+    reasons:Array.isArray(item.reasons)?item.reasons:["이전 검사 기록입니다."],
     isURL:item.isURL!==false,
     allow:item.allow===true&&item.databaseChecked===true,
     url:item.checkedURL||null,
@@ -1175,15 +993,9 @@ function restoreHistory(item,card){
   displayResult(item.url,result,false);
 
   if(item.databaseChecked){
-    setStatus(
-      "저장된 기록 · 외부 데이터베이스 조회 완료",
-      "success"
-    );
+    setStatus("저장된 기록 · 외부 데이터베이스 조회 완료","success");
   }else if(item.databaseError){
-    setStatus(
-      "저장된 기록 · 외부 조회 실패: "+item.databaseError,
-      "error"
-    );
+    setStatus("저장된 기록 · 외부 조회 실패: "+item.databaseError,"error");
   }else{
     setStatus("이전 검사 기록을 불러왔습니다.");
   }
@@ -1192,15 +1004,12 @@ function restoreHistory(item,card){
 function renderHistory(){
   const history=getHistory();
   const container=$("historyList");
-
   container.replaceChildren();
 
   if(!history.length){
     const empty=document.createElement("div");
-
     empty.className="empty";
     empty.textContent="아직 검사한 기록이 없습니다.";
-
     container.appendChild(empty);
     return;
   }
@@ -1233,10 +1042,7 @@ function renderHistory(){
     date.className="history-date";
 
     const parsedDate=new Date(item.date);
-
-    const dateText=Number.isNaN(parsedDate.getTime())
-      ?""
-      :parsedDate.toLocaleString("ko-KR");
+    const dateText=Number.isNaN(parsedDate.getTime())?"":parsedDate.toLocaleString("ko-KR");
 
     const databaseText=item.databaseChecked
       ?"외부 조회 완료"
@@ -1244,29 +1050,18 @@ function renderHistory(){
         ?"외부 조회 실패"
         :"외부 조회 정보 없음";
 
-    date.textContent=
-      dateText+
-      " · 위험도 "+item.score+
-      "점 · "+databaseText+
-      " · 결과 보기";
+    date.textContent=dateText+" · 위험도 "+item.score+"점 · "+databaseText+" · 결과 보기";
 
     card.append(top,date);
-
-    card.addEventListener(
-      "click",
-      ()=>restoreHistory(item,card)
-    );
-
+    card.addEventListener("click",()=>restoreHistory(item,card));
     container.appendChild(card);
   });
 }
 
 $("clearHistory").addEventListener("click",()=>{
   if(!confirm("모든 검사 기록을 삭제할까요?"))return;
-
   localStorage.removeItem(HISTORY_KEY);
   renderHistory();
-
   setStatus("검사 기록을 삭제했습니다.","success");
 });
 
